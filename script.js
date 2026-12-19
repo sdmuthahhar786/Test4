@@ -146,10 +146,10 @@ function fitInvitationCards() {
     );
 
     scale = Math.min(
-      scale,
-      availableWidth / BASE_WIDTH,
-      availableHeight / requiredHeight
-    );
+  scale,
+  (availableWidth - 24) / BASE_WIDTH,
+  (availableHeight - 32) / requiredHeight
+);
   });
 
   cards.forEach(card => {
