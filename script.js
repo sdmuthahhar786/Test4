@@ -98,3 +98,70 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   animateShimmer();
 });
+
+function fitInvitationCards() {
+  const cards = document.querySelectorAll(".card-frame");
+
+  cards.forEach(card => {
+    // Reset scale before measuring
+    card.style.transform = "none";
+
+    const slip = card.closest(".slip");
+    if (!slip) return;
+
+    const slipStyle = getComputedStyle(slip);
+
+    const availableWidth =
+      slip.clientWidth -
+      parseFloat(slipStyle.paddingLeft) -
+      parseFloat(slipStyle.paddingRight);
+
+    const availableHeight =
+      slip.clientHeight -
+      parseFloat(slipStyle.paddingTop) -
+      parseFloat(slipStyle.paddingBottom);
+
+    // Measure the actual content and card
+    const cardStyle = getComputedStyle(card);
+    const inner = card.querySelector(".card-inner");
+
+    const verticalExtras =
+      parseFloat(cardStyle.paddingTop) +
+      parseFloat(cardStyle.paddingBottom) +
+      parseFloat(cardStyle.borderTopWidth) +
+      parseFloat(cardStyle.borderBottomWidth);
+
+    const contentHeight = inner
+      ? inner.scrollHeight + verticalExtras
+      : card.scrollHeight;
+
+    const naturalHeight = Math.max(
+      card.offsetHeight,
+      card.scrollHeight,
+      contentHeight
+    );
+
+    const naturalWidth = card.offsetWidth;
+
+    const scale = Math.min(
+      availableWidth / naturalWidth,
+      availableHeight / naturalHeight,
+      1
+    );
+
+    card.style.transform = `scale(${scale})`;
+  });
+}
+
+window.addEventListener("load", fitInvitationCards);
+window.addEventListener("resize", fitInvitationCards);
+
+if (document.fonts) {
+  document.fonts.ready.then(fitInvitationCards);
+}
+
+document.querySelectorAll(".card-frame img").forEach(img => {
+  if (!img.complete) {
+    img.addEventListener("load", fitInvitationCards);
+  }
+});

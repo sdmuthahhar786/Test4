@@ -860,140 +860,34 @@ html, body {
   overflow: hidden;
 }
 
-{`/* MOBILE SCREEN FIT FIX */
-@media (max-width: 480px) {
-
-  .invitation-container {
-    height: 100dvh;
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
-  }
-
-  .slip {
-    height: 100dvh;
-    min-height: 100dvh;
-    padding: 8px;
-    scroll-snap-align: start;
-    overflow: hidden;
-  }
-
-  .card-frame {
-    width: 100%;
-    height: calc(100dvh - 16px);
-    min-height: 0;
-    max-height: none;
-    padding: 18px 14px;
-    overflow: hidden;
-  }
-
-  .card-inner {
-    max-height: 100%;
-    gap: 0;
-  }
-
-  /* Reduce large illustrations */
-  .couple-infographic {
-    width: 180px;
-    max-width: 70%;
-    margin: 0.2rem auto;
-  }
-
-  .couple-stage {
-    min-height: 0;
-    padding: 4px;
-  }
-
-  .groom-container img,
-  .bride-container img {
-    max-height: 170px;
-  }
-
-  .couple-reception {
-    height: 180px;
-  }
-
-  /* Compact typography */
-  .arabic-bismillah {
-    font-size: 1.5rem;
-  }
-
-  .highlight-name,
-  .groom-name {
-    font-size: 1.55rem;
-  }
-
-  .event-title {
-    font-size: 1.7rem;
-  }
-
-  .parent-name {
-    font-size: 1.15rem;
-  }
-
-  .arabic-ayah {
-    font-size: 1.05rem;
-    line-height: 1.5;
-  }
-
-  .english-ayah {
-    font-size: 0.95rem;
-  }
-
-  .date-num {
-    font-size: 2rem;
-  }
-
-  .detail-value {
-    font-size: 1.2rem;
-  }
-
-  /* Reduce vertical spacing */
-  .event-details {
-    gap: 0.4rem;
-    margin: 0.2rem 0 0.5rem;
-  }
-
-  .ornament-divider {
-    margin: 0.35rem auto;
-  }
-
-  .weds-emblem {
-    margin: 0.3rem auto;
-  }
-
-  .scroll-cue {
-    margin-top: 0.5rem;
-  }
-
-  .gift-note {
-    margin-bottom: 0.6rem;
-  }
-
-  .compliments-box {
-    margin-bottom: 0.5rem;
-  }
+/* One complete invitation slip per screen */
+.slip {
+  height: 100dvh;
+  min-height: 100dvh;
+  padding: 8px;
+  overflow: hidden;
+  position: relative;
 }
 
-/* EXTRA SMALL / SHORT MOBILE SCREENS */
-@media (max-width: 480px) and (max-height: 700px) {
-  .card-frame {
-    padding: 12px 10px;
-  }
+.card-frame {
+  width: 440px;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  flex-shrink: 0;
+  transform-origin: center center;
+  overflow: hidden;
+}
 
-  .couple-infographic {
-    width: 145px;
-  }
+.invitation-container {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+}
 
-  .couple-reception {
-    height: 140px;
-  }
-
-  .groom-container img,
-  .bride-container img {
-    max-height: 135px;
-  }
-
-  .card-inner {
-    font-size: 0.9rem;
-  }
-}`}
+/* Keep illustrations proportional */
+.couple-infographic,
+.couple-reception {
+  flex-shrink: 0;
+}
