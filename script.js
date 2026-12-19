@@ -153,6 +153,6 @@ function fitInvitationCards() {
   });
 
   cards.forEach(card => {
-    card.style.transform = `scale(${scale*0.95})`;
+    card.style.transform = `scale(${scale*0.6})`;
   });
 }
