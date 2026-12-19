@@ -860,34 +860,40 @@ html, body {
   overflow: hidden;
 }
 
-/* One complete invitation slip per screen */
+/* Uniform full-screen invitation cards */
+
 .slip {
   height: 100dvh;
   min-height: 100dvh;
   padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
-  position: relative;
+  box-sizing: border-box;
 }
 
 .card-frame {
   width: 440px;
   max-width: none;
-  height: auto;
   min-height: 0;
   max-height: none;
   flex-shrink: 0;
   transform-origin: center center;
+  box-sizing: border-box;
   overflow: hidden;
+}
+
+.card-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .invitation-container {
   height: 100dvh;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
-}
-
-/* Keep illustrations proportional */
-.couple-infographic,
-.couple-reception {
-  flex-shrink: 0;
 }

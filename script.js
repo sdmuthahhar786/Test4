@@ -100,68 +100,70 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function fitInvitationCards() {
-  const cards = document.querySelectorAll(".card-frame");
+  const cards = [...document.querySelectorAll(".card-frame")];
+  if (!cards.length) return;
+
+  // Reset all cards before measuring
+  cards.forEach(card => {
+    card.style.transform = "none";
+    card.style.height = "auto";
+  });
+
+  let maxHeight = 0;
+  let maxWidth = 0;
+  let availableWidth = Infinity;
+  let availableHeight = Infinity;
 
   cards.forEach(card => {
-    // Reset scale before measuring
-    card.style.transform = "none";
-
     const slip = card.closest(".slip");
     if (!slip) return;
 
     const slipStyle = getComputedStyle(slip);
-
-    const availableWidth =
-      slip.clientWidth -
-      parseFloat(slipStyle.paddingLeft) -
-      parseFloat(slipStyle.paddingRight);
-
-    const availableHeight =
-      slip.clientHeight -
-      parseFloat(slipStyle.paddingTop) -
-      parseFloat(slipStyle.paddingBottom);
-
-    // Measure the actual content and card
-    const cardStyle = getComputedStyle(card);
+    const style = getComputedStyle(card);
     const inner = card.querySelector(".card-inner");
 
     const verticalExtras =
-      parseFloat(cardStyle.paddingTop) +
-      parseFloat(cardStyle.paddingBottom) +
-      parseFloat(cardStyle.borderTopWidth) +
-      parseFloat(cardStyle.borderBottomWidth);
+      parseFloat(style.paddingTop) +
+      parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) +
+      parseFloat(style.borderBottomWidth);
 
     const contentHeight = inner
       ? inner.scrollHeight + verticalExtras
       : card.scrollHeight;
 
-    const naturalHeight = Math.max(
-      card.offsetHeight,
+    maxHeight = Math.max(
+      maxHeight,
       card.scrollHeight,
       contentHeight
     );
 
-    const naturalWidth = card.offsetWidth;
+    maxWidth = Math.max(maxWidth, card.offsetWidth);
 
-    const scale = Math.min(
-      availableWidth / naturalWidth,
-      availableHeight / naturalHeight,
-      1
+    availableWidth = Math.min(
+      availableWidth,
+      slip.clientWidth -
+        parseFloat(slipStyle.paddingLeft) -
+        parseFloat(slipStyle.paddingRight)
     );
 
+    availableHeight = Math.min(
+      availableHeight,
+      slip.clientHeight -
+        parseFloat(slipStyle.paddingTop) -
+        parseFloat(slipStyle.paddingBottom)
+    );
+  });
+
+  // One common height and scale for every card
+  const scale = Math.min(
+    availableWidth / maxWidth,
+    availableHeight / maxHeight,
+    1
+  );
+
+  cards.forEach(card => {
+    card.style.height = `${maxHeight}px`;
     card.style.transform = `scale(${scale})`;
   });
 }
-
-window.addEventListener("load", fitInvitationCards);
-window.addEventListener("resize", fitInvitationCards);
-
-if (document.fonts) {
-  document.fonts.ready.then(fitInvitationCards);
-}
-
-document.querySelectorAll(".card-frame img").forEach(img => {
-  if (!img.complete) {
-    img.addEventListener("load", fitInvitationCards);
-  }
-});
