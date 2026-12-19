@@ -180,3 +180,19 @@ function fitInvitationCards() {
     card.style.transform = `scale(${commonScale})`;
   });
 }
+
+// Automatically fit invitation cards on mobile
+window.addEventListener("load", fitInvitationCards);
+window.addEventListener("resize", fitInvitationCards);
+
+// Recalculate after custom fonts finish loading
+if (document.fonts) {
+  document.fonts.ready.then(fitInvitationCards);
+}
+
+// Recalculate after invitation images load
+document.querySelectorAll(".card-frame img").forEach(img => {
+  if (!img.complete) {
+    img.addEventListener("load", fitInvitationCards);
+  }
+});
