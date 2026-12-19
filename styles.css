@@ -11,13 +11,18 @@
   --shadow-soft: 0 20px 50px rgba(92, 54, 60, 0.12);
 }
 
+/* =========================================
+   GLOBAL RESET
+   ========================================= */
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   height: 100%;
   background-color: #f3eae0;
@@ -27,6 +32,10 @@ html, body {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
 }
+
+/* =========================================
+   SHIMMER CANVAS
+   ========================================= */
 
 #shimmer-canvas {
   position: fixed;
@@ -38,7 +47,7 @@ html, body {
 }
 
 /* =========================================
-   CURTAIN OPENING OVERLAY (PORTRAIT COVER)
+   CURTAIN OPENING AND CLOSING
    ========================================= */
 
 .curtain-overlay {
@@ -50,12 +59,16 @@ html, body {
   justify-content: center;
   cursor: pointer;
   overflow: hidden;
-  transition: visibility 1.4s ease;
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear;
 }
 
+/* Delay hiding until opening animation finishes */
 .curtain-overlay.opened {
   pointer-events: none;
   visibility: hidden;
+  transition: visibility 0s linear 1.4s;
 }
 
 .curtain-panel {
@@ -65,11 +78,16 @@ html, body {
   width: 50.5%;
   background-color: var(--cream-panel);
   background-image:
-    radial-gradient(circle at 50% 40%,
+    radial-gradient(
+      circle at 50% 40%,
       rgba(255, 255, 255, 0.7),
-      rgba(235, 217, 205, 0.45)),
+      rgba(235, 217, 205, 0.45)
+    ),
     url("assets/paper-texture.png");
-  transition: transform 1.35s cubic-bezier(0.77, 0, 0.175, 1);
+
+  transition: transform 1.35s
+    cubic-bezier(0.77, 0, 0.175, 1);
+
   box-shadow: 0 0 40px rgba(92, 54, 60, 0.18);
 }
 
@@ -111,13 +129,19 @@ html, body {
   transform: translateX(102%);
 }
 
+/* =========================================
+   CURTAIN COVER CONTENT
+   ========================================= */
+
 .cover-centerpiece {
   position: relative;
   z-index: 102;
   text-align: center;
   padding: 2rem 1.5rem;
   max-width: 400px;
-  transition: opacity 0.65s ease, transform 0.65s ease;
+  transition:
+    opacity 0.65s ease,
+    transform 0.65s ease;
 }
 
 .curtain-overlay.opened .cover-centerpiece {
@@ -155,7 +179,9 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 10px 18px rgba(142, 76, 87, 0.28));
+  filter: drop-shadow(
+    0 10px 18px rgba(142, 76, 87, 0.28)
+  );
 }
 
 .seal-monogram {
@@ -219,60 +245,97 @@ html, body {
 }
 
 /* =========================================
-   SCROLLABLE PORTRAIT SLIPS
+   INVITATION SCROLL CONTAINER
    ========================================= */
 
 .invitation-container {
   width: 100%;
   height: 100dvh;
-  overflow-y: scroll;
+  overflow-y: auto;
   scroll-snap-type: y mandatory;
   scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 0.9s ease 0.3s;
 }
 
 .invitation-container.visible {
   opacity: 1;
+  pointer-events: auto;
 }
+
+/* =========================================
+   SLIP LAYOUT
+   ========================================= */
 
 .slip {
   width: 100%;
+  height: 100dvh;
   min-height: 100dvh;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  overflow: hidden;
+  box-sizing: border-box;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
+
+/* =========================================
+   INVITATION CARD
+   ========================================= */
 
 .card-frame {
   position: relative;
-  width: 100%;
-  max-width: 440px;
-  min-height: calc(100dvh - 32px);
-  max-height: 820px;
-  background-color: var(--ivory-card);
-  background-image: url("assets/paper-texture.png");
-  border: 1.5px solid var(--rose-gold);
+  width: 440px;
+  height: 820px;
+  min-width: 440px;
+  min-height: 820px;
+  max-width: none;
+  max-height: none;
+  flex: 0 0 auto;
+  padding: 45px 28px;
+  box-sizing: border-box;
+  transform-origin: center center;
+  overflow: hidden;
+  border: 2px solid #b76e79;
   border-radius: 14px;
+  background-color: #fffcf7;
+  background-image: url("assets/paper-texture.png");
   box-shadow: var(--shadow-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 22px;
-  overflow: hidden;
 }
 
 .card-frame::before {
   content: "";
   position: absolute;
-  inset: 9px;
-  border: 1px solid rgba(183, 110, 121, 0.38);
+  inset: 10px;
+  border: 1px solid rgba(183, 110, 121, 0.55);
   border-radius: 9px;
   pointer-events: none;
+  z-index: 3;
 }
+
+.card-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   CORNER ORNAMENTS
+   ========================================= */
 
 .corner {
   position: absolute;
@@ -280,6 +343,7 @@ html, body {
   height: 90px;
   pointer-events: none;
   opacity: 0.92;
+  z-index: 4;
 }
 
 .corner.top-left {
@@ -305,21 +369,16 @@ html, body {
   transform: scale(-1, -1);
 }
 
-.card-inner {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
+/* =========================================
+   SCROLL REVEAL
+   ========================================= */
 
 .reveal {
   opacity: 0;
   transform: translateY(20px);
-  transition: opacity 0.85s ease, transform 0.85s ease;
+  transition:
+    opacity 0.85s ease,
+    transform 0.85s ease;
 }
 
 .slip.in-view .reveal {
@@ -328,7 +387,7 @@ html, body {
 }
 
 /* =========================================
-   BRIDE & GROOM INFOGRAPHIC ANIMATIONS
+   GENERAL COUPLE INFOGRAPHIC
    ========================================= */
 
 .couple-infographic {
@@ -343,16 +402,21 @@ html, body {
   overflow: visible;
 }
 
-/* Existing SVG walking animations */
+/* =========================================
+   EXISTING SVG WALKING ANIMATIONS
+   ========================================= */
+
 .slip.in-view .groom-walk {
   animation:
-    walkFromLeft 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    walkFromLeft 1.4s
+      cubic-bezier(0.22, 1, 0.36, 1) forwards,
     gentleBob 2.6s ease-in-out 1.4s infinite;
 }
 
 .slip.in-view .bride-walk {
   animation:
-    walkFromRight 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+    walkFromRight 1.4s
+      cubic-bezier(0.22, 1, 0.36, 1) forwards,
     gentleBob 2.6s ease-in-out 1.6s infinite;
 }
 
@@ -387,7 +451,10 @@ html, body {
   }
 }
 
-/* Seated SVG animation */
+/* =========================================
+   SEATED SVG BREATHING ANIMATION
+   ========================================= */
+
 .slip.in-view .seated-groom,
 .slip.in-view .seated-bride {
   animation: sereneBreathe 3.4s ease-in-out infinite;
@@ -406,7 +473,10 @@ html, body {
   }
 }
 
-/* Holding hands animation */
+/* =========================================
+   HOLDING HANDS ANIMATION
+   ========================================= */
+
 .slip.in-view .groom-stand {
   animation: leanTogetherRight 3.2s ease-in-out infinite;
 }
@@ -433,7 +503,10 @@ html, body {
   }
 }
 
-/* Floating Hearts & Hand Spark */
+/* =========================================
+   FLOATING HEARTS AND HAND SPARK
+   ========================================= */
+
 .float-heart {
   animation: heartFloat 2.8s ease-in-out infinite;
   transform-origin: center;
@@ -472,7 +545,7 @@ html, body {
 }
 
 /* =========================================
-   TYPOGRAPHY & ELEMENTS
+   TYPOGRAPHY AND ELEMENTS
    ========================================= */
 
 .arabic-bismillah {
@@ -602,7 +675,7 @@ html, body {
 }
 
 /* =========================================
-   EVENTS & DATES
+   EVENTS AND DATES
    ========================================= */
 
 .event-title {
@@ -825,6 +898,10 @@ html, body {
   animation: bounceDown 1.6s infinite;
 }
 
+/* =========================================
+   GENERAL KEYFRAMES
+   ========================================= */
+
 @keyframes gentleFloat {
   0%, 100% {
     transform: translateY(0);
@@ -859,55 +936,25 @@ html, body {
 }
 
 /* =========================================
-   SEATED COUPLE LAYOUT - ORIGINAL
+   WALKING SCENE - SLIP 2
    ========================================= */
 
 .couple-infographic.walking-scene {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 440px;
   margin: 0 auto;
   overflow: hidden;
 }
 
-.couple-seated-stage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: end;
-  gap: 0px;
-  width: 100%;
-  min-height: 280px;
-  padding: 10px 12px 0;
-  box-sizing: border-box;
-}
-
-.groom-seated-container,
-.bride-seated-container {
-  position: relative;
-  min-width: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.groom-seated-container img,
-.bride-seated-container img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 280px;
-  object-fit: contain;
-  object-position: bottom;
-}
-
-/* =========================================
-   WALKING COUPLE LAYOUT - ORIGINAL
-   ========================================= */
-
 .couple-stage {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr 1fr;
   align-items: end;
-  gap: 0px;
+  gap: 0;
   width: 100%;
   min-height: 280px;
   padding: 10px 12px 0;
@@ -934,10 +981,9 @@ html, body {
 }
 
 /* =========================================
-   CORRECTED ANIMATION - SLIP 2 ONLY
+   PRESERVE HAND ALIGNMENT - SLIP 2
    ========================================= */
 
-/* Original hand alignment preserved */
 .slip[data-slip="2"] .couple-stage {
   gap: 0;
   grid-template-columns: 1fr 1fr;
@@ -946,254 +992,17 @@ html, body {
 .slip[data-slip="2"] .groom-container {
   margin-right: -12px;
   left: 16px;
-  opacity: 0;
-  transform: translateX(-85px);
-  animation: none;
 }
 
 .slip[data-slip="2"] .bride-container {
   margin-left: -12px;
   left: -16px;
-  opacity: 0;
-  transform: translateX(85px);
-  animation: none;
-}
-
-/* Trigger on page visibility */
-.slip[data-slip="2"].in-view .groom-container {
-  animation: groomWalkingEnter 3.5s
-    cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.slip[data-slip="2"].in-view .bride-container {
-  animation: brideWalkingEnter 3.5s
-    cubic-bezier(0.22, 1, 0.36, 1)
-    0.3s forwards;
-}
-
-@keyframes groomWalkingEnter {
-  0% {
-    opacity: 0;
-    transform: translateX(-85px);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes brideWalkingEnter {
-  0% {
-    opacity: 0;
-    transform: translateX(85px);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
 }
 
 /* =========================================
-   CORRECTED ANIMATION - SLIP 3 ONLY
+   SMOOTH ENTRANCE - SLIP 2
    ========================================= */
 
-/*
-   Nikah screenshot:
-   Bride on left, groom on right.
-   No change to their final layout.
-*/
-
-.slip[data-slip="3"] .groom-seated-container {
-  opacity: 0;
-  transform: translateX(65px);
-  animation: none;
-}
-
-.slip[data-slip="3"] .bride-seated-container {
-  opacity: 0;
-  transform: translateX(-65px);
-  animation: none;
-}
-
-.slip[data-slip="3"].in-view .groom-seated-container {
-  animation: groomSeatedEnter 3.5s
-    cubic-bezier(0.22, 1, 0.36, 1)
-    0.2s forwards;
-}
-
-.slip[data-slip="3"].in-view .bride-seated-container {
-  animation: brideSeatedEnter 3.5s
-    cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes groomSeatedEnter {
-  0% {
-    opacity: 0;
-    transform: translateX(65px);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes brideSeatedEnter {
-  0% {
-    opacity: 0;
-    transform: translateX(-65px);
-  }
-  20% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-/* =========================================
-   MOBILE - ORIGINAL
-   ========================================= */
-
-@media (max-width: 480px) {
-  .couple-stage {
-    gap: 4px;
-    padding: 8px 8px 0;
-    min-height: 220px;
-  }
-
-  .groom-container img,
-  .bride-container img {
-    max-height: 240px;
-  }
-}
-
-/* =========================================
-   ACCESSIBILITY
-   ========================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .groom-container,
-  .bride-container {
-    animation: none;
-  }
-
-  /* Show the figures without entrance motion */
-  .slip[data-slip="2"] .groom-container,
-  .slip[data-slip="2"] .bride-container,
-  .slip[data-slip="3"] .groom-seated-container,
-  .slip[data-slip="3"] .bride-seated-container {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* =========================================
-   VALIMA PAGE - ORIGINAL, UNCHANGED
-   ========================================= */
-
-.couple-reception {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  height: 300px;
-  margin: 0 auto;
-  overflow: hidden;
-}
-
-/* =========================================
-   CONSISTENT MOBILE INVITATION FRAME
-   ORIGINAL SETTINGS PRESERVED
-   ========================================= */
-
-.slip {
-  width: 100%;
-  height: 100dvh;
-  min-height: 100dvh;
-  padding: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  box-sizing: border-box;
-  scroll-snap-align: start;
-}
-
-.card-frame {
-  position: relative;
-  width: 440px;
-  height: 820px;
-  min-width: 440px;
-  min-height: 820px;
-  max-width: none;
-  max-height: none;
-  flex: 0 0 auto;
-  padding: 45px 28px;
-  box-sizing: border-box;
-  transform-origin: center center;
-  overflow: hidden;
-  border: 2px solid #b76e79;
-  border-radius: 14px;
-  background-color: #fffcf7;
-}
-
-.card-frame::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 1px solid rgba(183,110,121,0.55);
-  border-radius: 9px;
-  pointer-events: none;
-  z-index: 3;
-}
-
-.card-inner {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-.corner {
-  z-index: 4;
-}
-
-.invitation-container {
-  height: 100dvh;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-}
-
-/* =========================================
-   SLIP 2 - ORIGINAL SPACING
-   ========================================= */
-
-.slip[data-slip="2"] .presence-bless,
-.slip[data-slip="2"] .celebrate {
-  margin-top: 10px;
-}
-
-.slip[data-slip="2"] .presence-bless br,
-.slip[data-slip="2"] .celebrate br {
-  display: none;
-}
-
-/* =========================================
-   SMOOTH ENTRANCE - SLIP 2 & SLIP 3
-   ========================================= */
-
-/* Initial positions */
 .slip[data-slip="2"] .groom-container {
   opacity: 0;
   transform: translate3d(-55px, 0, 0);
@@ -1206,28 +1015,6 @@ html, body {
   animation: none;
 }
 
-.slip[data-slip="3"] .bride-seated-container {
-  opacity: 0;
-  transform: translate3d(-45px, 0, 0);
-  animation: none;
-}
-
-.slip[data-slip="3"] .groom-seated-container {
-  opacity: 0;
-  transform: translate3d(45px, 0, 0);
-  animation: none;
-}
-
-/* Shared rendering optimizations */
-.slip[data-slip="2"] .groom-container,
-.slip[data-slip="2"] .bride-container,
-.slip[data-slip="3"] .groom-seated-container,
-.slip[data-slip="3"] .bride-seated-container {
-  backface-visibility: hidden;
-  will-change: transform, opacity;
-}
-
-/* Walking entrance */
 .slip[data-slip="2"].in-view .groom-container {
   animation: smoothEnterLeft 3.2s linear forwards;
 }
@@ -1236,7 +1023,56 @@ html, body {
   animation: smoothEnterRight 3.2s linear 0.15s both;
 }
 
-/* Seated entrance */
+/* =========================================
+   SEATED COUPLE - SLIP 3
+   ========================================= */
+
+.couple-seated-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 0;
+  width: 100%;
+  min-height: 280px;
+  padding: 10px 12px 0;
+  box-sizing: border-box;
+}
+
+.groom-seated-container,
+.bride-seated-container {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.groom-seated-container img,
+.bride-seated-container img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+/* =========================================
+   SMOOTH ENTRANCE - SLIP 3
+   ========================================= */
+
+.slip[data-slip="3"] .bride-seated-container {
+  opacity: 0;
+  transform: translate3d(-55px, 0, 0);
+  animation: none;
+}
+
+.slip[data-slip="3"] .groom-seated-container {
+  opacity: 0;
+  transform: translate3d(55px, 0, 0);
+  animation: none;
+}
+
 .slip[data-slip="3"].in-view .bride-seated-container {
   animation: smoothEnterLeft 3s linear forwards;
 }
@@ -1244,6 +1080,10 @@ html, body {
 .slip[data-slip="3"].in-view .groom-seated-container {
   animation: smoothEnterRight 3s linear 0.15s both;
 }
+
+/* =========================================
+   SHARED SMOOTH ENTRANCE KEYFRAMES
+   ========================================= */
 
 @keyframes smoothEnterLeft {
   from {
@@ -1269,7 +1109,89 @@ html, body {
   }
 }
 
-/* Respect reduced-motion preferences */
+/* Rendering optimizations */
+.slip[data-slip="2"] .groom-container,
+.slip[data-slip="2"] .bride-container,
+.slip[data-slip="3"] .groom-seated-container,
+.slip[data-slip="3"] .bride-seated-container {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* =========================================
+   HEARTS AND SPARK OVERLAY
+   ========================================= */
+
+.slip[data-slip="2"] .couple-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.slip[data-slip="2"] .float-heart {
+  filter: drop-shadow(
+    0 0 3px rgba(183, 110, 121, 0.6)
+  );
+}
+
+.slip[data-slip="2"] .hand-spark {
+  filter: drop-shadow(
+    0 0 5px rgba(183, 110, 121, 0.9)
+  );
+}
+
+/* =========================================
+   MOBILE - ORIGINAL SETTINGS
+   ========================================= */
+
+@media (max-width: 480px) {
+  .couple-stage {
+    gap: 4px;
+    padding: 8px 8px 0;
+    min-height: 220px;
+  }
+
+  .groom-container img,
+  .bride-container img {
+    max-height: 240px;
+  }
+}
+
+/* =========================================
+   VALIMA PAGE - UNCHANGED
+   ========================================= */
+
+.couple-reception {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  height: 300px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+/* =========================================
+   SLIP 2 - ORIGINAL SPACING
+   ========================================= */
+
+.slip[data-slip="2"] .presence-bless,
+.slip[data-slip="2"] .celebrate {
+  margin-top: 10px;
+}
+
+.slip[data-slip="2"] .presence-bless br,
+.slip[data-slip="2"] .celebrate br {
+  display: none;
+}
+
+/* =========================================
+   ACCESSIBILITY
+   ========================================= */
+
 @media (prefers-reduced-motion: reduce) {
   .slip[data-slip="2"] .groom-container,
   .slip[data-slip="2"] .bride-container,
@@ -1280,16 +1202,4 @@ html, body {
     transform: none;
     will-change: auto;
   }
-}
-
-.slip:is([data-slip="2"], [data-slip="3"])
-.typewriter-line {
-  visibility: hidden;
-}
-
-.slip:is([data-slip="2"], [data-slip="3"])
-.typewriter-line.typing,
-.slip:is([data-slip="2"], [data-slip="3"])
-.typewriter-line.typed {
-  visibility: visible;
 }
