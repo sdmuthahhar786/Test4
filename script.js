@@ -100,59 +100,83 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function fitInvitationCards() {
-  const cards = [...document.querySelectorAll(".card-frame")];
+  const cards = Array.from(
+    document.querySelectorAll(".card-frame")
+  );
+
   if (!cards.length) return;
 
   const BASE_WIDTH = 440;
   const BASE_HEIGHT = 820;
+  const EXTRA_MARGIN = 8;
 
-  // Reset before measuring
+  // Reset previous measurements
   cards.forEach(card => {
     card.style.transform = "none";
-    card.style.width = `${BASE_WIDTH}px`;
-    card.style.height = `${BASE_HEIGHT}px`;
+    card.style.width = BASE_WIDTH + "px";
+    card.style.height = BASE_HEIGHT + "px";
   });
 
-  let scale = 1;
+  let commonScale = 1;
+  let maxContentHeight = BASE_HEIGHT;
 
+  // Find the tallest content
+  cards.forEach(card => {
+    const inner = card.querySelector(".card-inner");
+    if (!inner) return;
+
+    const style = getComputedStyle(card);
+
+    const extras =
+      parseFloat(style.paddingTop) +
+      parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) +
+      parseFloat(style.borderBottomWidth);
+
+    maxContentHeight = Math.max(
+      maxContentHeight,
+      inner.scrollHeight + extras
+    );
+  });
+
+  // Give all cards the same natural height
+  cards.forEach(card => {
+    card.style.height = maxContentHeight + "px";
+  });
+
+  // Calculate one common fit-to-screen scale
   cards.forEach(card => {
     const slip = card.closest(".slip");
     if (!slip) return;
 
-    const slipStyle = getComputedStyle(slip);
-    const availableWidth = slip.clientWidth -
-      parseFloat(slipStyle.paddingLeft) -
-      parseFloat(slipStyle.paddingRight);
+    const style = getComputedStyle(slip);
 
-    const availableHeight = slip.clientHeight -
-      parseFloat(slipStyle.paddingTop) -
-      parseFloat(slipStyle.paddingBottom);
+    const availableWidth =
+      slip.clientWidth -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight) -
+      EXTRA_MARGIN * 2;
 
-    const inner = card.querySelector(".card-inner");
-    const cardStyle = getComputedStyle(card);
+    const availableHeight =
+      slip.clientHeight -
+      parseFloat(style.paddingTop) -
+      parseFloat(style.paddingBottom) -
+      EXTRA_MARGIN * 2;
 
-    const contentHeight = inner
-      ? inner.scrollHeight +
-        parseFloat(cardStyle.paddingTop) +
-        parseFloat(cardStyle.paddingBottom) +
-        parseFloat(cardStyle.borderTopWidth) +
-        parseFloat(cardStyle.borderBottomWidth)
-      : card.scrollHeight;
-
-    const requiredHeight = Math.max(
-      BASE_HEIGHT,
-      contentHeight,
-      card.scrollHeight
+    commonScale = Math.min(
+      commonScale,
+      availableWidth / BASE_WIDTH,
+      availableHeight / maxContentHeight
     );
-
-    scale = Math.min(
-  scale,
-  (availableWidth - 24) / BASE_WIDTH,
-  (availableHeight - 32) / requiredHeight
-);
   });
 
+  commonScale = Math.max(
+    0.1,
+    Math.min(commonScale, 1)
+  );
+
+  // Apply identical scaling to all cards
   cards.forEach(card => {
-    card.style.transform = `scale(${scale})`;
+    card.style.transform = `scale(${commonScale})`;
   });
 }

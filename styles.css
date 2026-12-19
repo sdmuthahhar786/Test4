@@ -860,13 +860,13 @@ html, body {
   overflow: hidden;
 }
 
-/* UNIFORM FULL-SCREEN INVITATION CARDS */
+/* CONSISTENT MOBILE INVITATION FRAME */
 
 .slip {
   width: 100%;
   height: 100dvh;
   min-height: 100dvh;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -883,21 +883,21 @@ html, body {
   min-height: 820px;
   max-width: none;
   max-height: none;
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  padding: 45px 28px;
   box-sizing: border-box;
   transform-origin: center center;
-
+  overflow: hidden;
   border: 2px solid #b76e79;
   border-radius: 14px;
-  overflow: hidden;
+  background-color: #fffcf7;
 }
 
-/* Inner decorative border */
 .card-frame::before {
   content: "";
   position: absolute;
-  inset: 12px;
-  border: 1.5px solid rgba(183,110,121,0.65);
+  inset: 10px;
+  border: 1px solid rgba(183,110,121,0.55);
   border-radius: 9px;
   pointer-events: none;
   z-index: 3;
@@ -908,12 +908,26 @@ html, body {
   z-index: 2;
   width: 100%;
   min-width: 0;
-  max-width: 100%;
   box-sizing: border-box;
+}
+
+.corner {
+  z-index: 4;
 }
 
 .invitation-container {
   height: 100dvh;
   overflow-y: auto;
   scroll-snap-type: y mandatory;
+}
+
+/* Reduce excess whitespace on the long union page */
+.slip[data-slip="2"] .presence-bless,
+.slip[data-slip="2"] .celebrate {
+  margin-top: 10px;
+}
+
+.slip[data-slip="2"] .presence-bless br,
+.slip[data-slip="2"] .celebrate br {
+  display: none;
 }
