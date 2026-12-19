@@ -1188,3 +1188,108 @@ html, body {
 .slip[data-slip="2"] .celebrate br {
   display: none;
 }
+
+/* =========================================
+   SMOOTH ENTRANCE - SLIP 2 & SLIP 3
+   ========================================= */
+
+/* Initial positions */
+.slip[data-slip="2"] .groom-container {
+  opacity: 0;
+  transform: translate3d(-55px, 0, 0);
+  animation: none;
+}
+
+.slip[data-slip="2"] .bride-container {
+  opacity: 0;
+  transform: translate3d(55px, 0, 0);
+  animation: none;
+}
+
+.slip[data-slip="3"] .bride-seated-container {
+  opacity: 0;
+  transform: translate3d(-45px, 0, 0);
+  animation: none;
+}
+
+.slip[data-slip="3"] .groom-seated-container {
+  opacity: 0;
+  transform: translate3d(45px, 0, 0);
+  animation: none;
+}
+
+/* Shared rendering optimizations */
+.slip[data-slip="2"] .groom-container,
+.slip[data-slip="2"] .bride-container,
+.slip[data-slip="3"] .groom-seated-container,
+.slip[data-slip="3"] .bride-seated-container {
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+/* Walking entrance */
+.slip[data-slip="2"].in-view .groom-container {
+  animation: smoothEnterLeft 3.2s linear forwards;
+}
+
+.slip[data-slip="2"].in-view .bride-container {
+  animation: smoothEnterRight 3.2s linear 0.15s both;
+}
+
+/* Seated entrance */
+.slip[data-slip="3"].in-view .bride-seated-container {
+  animation: smoothEnterLeft 3s linear forwards;
+}
+
+.slip[data-slip="3"].in-view .groom-seated-container {
+  animation: smoothEnterRight 3s linear 0.15s both;
+}
+
+@keyframes smoothEnterLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-55px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes smoothEnterRight {
+  from {
+    opacity: 0;
+    transform: translate3d(55px, 0, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .slip[data-slip="2"] .groom-container,
+  .slip[data-slip="2"] .bride-container,
+  .slip[data-slip="3"] .groom-seated-container,
+  .slip[data-slip="3"] .bride-seated-container {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+}
+
+.slip:is([data-slip="2"], [data-slip="3"])
+.typewriter-line {
+  visibility: hidden;
+}
+
+.slip:is([data-slip="2"], [data-slip="3"])
+.typewriter-line.typing,
+.slip:is([data-slip="2"], [data-slip="3"])
+.typewriter-line.typed {
+  visibility: visible;
+}

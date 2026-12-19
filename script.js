@@ -36,22 +36,96 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Intersection Observer for Slip Scroll-Reveal Animations
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("in-view");
-        }
-      });
-    },
-    {
-      root: invitationContainer,
-      threshold: 0.45,
-    }
-  );
+const typingSlips = document.querySelectorAll(
+  '.slip[data-slip="2"], .slip[data-slip="3"]'
+);
 
-  slips.forEach((slip) => observer.observe(slip));
+typingSlips.forEach((slip) => {
+  const lines = [...slip.querySelectorAll('.typewriter-line')];
+
+  // Preserve original content for each line.
+  const originalText = lines.map(line => line.textContent);
+
+  let runId = 0;
+
+  const sleep = ms =>
+    new Promise(resolve => setTimeout(resolve, ms));
+
+  async function startTyping() {
+    const currentRun = ++runId;
+
+    lines.forEach(line => {
+      line.textContent = '';
+      line.classList.remove('typing', 'typed');
+    });
+
+    // Wait until the bride and groom entrance finishes.
+    await sleep(3500);
+
+    if (currentRun !== runId || !slip.classList.contains('in-view')) {
+      return;
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const text = originalText[i];
+
+      line.classList.add('typing');
+
+      for (const character of text) {
+        if (currentRun !== runId || !slip.classList.contains('in-view')) {
+          return;
+        }
+
+        line.textContent += character;
+        await sleep(55);
+      }
+
+      line.classList.remove('typing');
+      line.classList.add('typed');
+
+      await sleep(300);
+    }
+  }
+
+  const observer = new MutationObserver(() => {
+    if (slip.classList.contains('in-view')) {
+      startTyping();
+    } else {
+      runId++;
+    }
+  });
+
+  observer.observe(slip, {
+    attributes: true,
+    attributeFilter: ['class']
+  });
+
+  if (slip.classList.contains('in-view')) {
+    startTyping();
+  }
+});
+
+  // Intersection Observer for Slip Scroll-Reveal Animations
+const observer = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        // Play animation when entering the page
+        entry.target.classList.add("in-view");
+      } else {
+        // Reset animation when leaving the page
+        entry.target.classList.remove("in-view");
+      }
+    });
+  },
+  {
+    root: invitationContainer,
+    threshold: 0.45,
+  }
+);
+
+slips.forEach((slip) => observer.observe(slip));
 
   // Subtle Rose-Gold Shimmer Particles
   const canvas = document.getElementById("shimmer-canvas");
