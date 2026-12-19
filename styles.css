@@ -896,3 +896,14 @@ html, body {
   overflow-y: auto;
   scroll-snap-type: y mandatory;
 }
+
+/* Keep the full invitation border visible */
+.slip {
+  padding: 12px;
+}
+
+.card-frame {
+  transform-origin: center center;
+  border: 1.5px solid var(--rose-gold);
+  overflow: hidden;
+}
