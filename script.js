@@ -25,6 +25,59 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastCloseTime = 0;
   let closeTimer = null;
 
+    /* Per-page animation scheduler. Timers are cancelled when a page exits. */
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pageTimers = new Map();
+    slips.forEach((slip) => {
+      const inner = slip.querySelector(".card-inner");
+      if (!inner) return;
+      Array.from(inner.children).forEach((child) => {
+        child.classList.add("sequence-block");
+        if (child.matches(".slip-kicker, .event-title, .groom-name, .weds-emblem, .person-block") || child.querySelector(".groom-name, .parent-name")) {
+          child.classList.add("reveal-zoom");
+        } else if (child.matches(".arabic-bismillah, .transliteration, .quran-ayah, .closing-dua, .arabic-jazakallah, .arabic-ayah, .english-ayah, .jazakallah-sub")) {
+          child.classList.add("reveal-fade");
+        } else if (child.matches(".ornament-divider")) {
+          child.classList.add("reveal-silk");
+        }
+      });
+    });
+    function resetPage(slip) {
+      (pageTimers.get(slip) || []).forEach(clearTimeout);
+      pageTimers.delete(slip);
+      slip.classList.remove("in-view", "scene-active");
+      slip.querySelectorAll(".sequence-block").forEach((block) =>
+        block.classList.remove("sequence-visible")
+      );
+    }
+    function playPage(slip) {
+      if (slip.classList.contains("in-view")) return;
+      resetPage(slip);
+      slip.classList.add("in-view");
+      const blocks = Array.from(slip.querySelectorAll(".card-inner > .sequence-block"));
+      const timers = [];
+      pageTimers.set(slip, timers);
+      if (reduceMotion.matches) {
+        blocks.forEach((block) => block.classList.add("sequence-visible"));
+        slip.classList.add("scene-active");
+        return;
+      }
+      let time = 350;
+      const page = slip.dataset.slip;
+      blocks.forEach((block) => {
+        const scene = block.classList.contains("couple-infographic");
+        timers.push(setTimeout(() => {
+          block.classList.add("sequence-visible");
+          if (scene) slip.classList.add("scene-active");
+        }, time));
+        if (scene && (page === "2" || page === "3" || page === "5")) {
+          time += page === "5" ? 2150 : page === "2" ? 3400 : 3250;
+        } else {
+          time += 850;
+        }
+      });
+    }
+
   /* =========================================
      OPEN INVITATION
      ========================================= */
@@ -62,7 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Trigger first slip animation
     if (slips.length > 0) {
-      slips[0].classList.add("in-view");
+      playPage(slips[0]);
     }
   }
 
@@ -107,9 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
 
     // Reset all slip animations
-    slips.forEach((slip) => {
-      slip.classList.remove("in-view");
-    });
+    slips.forEach(resetPage);
 
     // Allow curtain animation to finish
     closeTimer = setTimeout(() => {
@@ -179,12 +230,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (entry.isIntersecting) {
 
           // Play animation
-          entry.target.classList.add("in-view");
+          playPage(entry.target);
 
         } else {
 
           // Reset animation so it can replay
-          entry.target.classList.remove("in-view");
+          resetPage(entry.target);
 
         }
 

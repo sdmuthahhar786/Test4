@@ -1015,11 +1015,11 @@ body {
   animation: none;
 }
 
-.slip[data-slip="2"].in-view .groom-container {
+.slip[data-slip="2"].scene-active .groom-container {
   animation: smoothEnterLeft 3.2s linear forwards;
 }
 
-.slip[data-slip="2"].in-view .bride-container {
+.slip[data-slip="2"].scene-active .bride-container {
   animation: smoothEnterRight 3.2s linear 0.15s both;
 }
 
@@ -1073,11 +1073,11 @@ body {
   animation: none;
 }
 
-.slip[data-slip="3"].in-view .bride-seated-container {
+.slip[data-slip="3"].scene-active .bride-seated-container {
   animation: smoothEnterLeft 3s linear forwards;
 }
 
-.slip[data-slip="3"].in-view .groom-seated-container {
+.slip[data-slip="3"].scene-active .groom-seated-container {
   animation: smoothEnterRight 3s linear 0.15s both;
 }
 
@@ -1202,4 +1202,50 @@ body {
     transform: none;
     will-change: auto;
   }
+}
+/* Sequenced page reveals: individual content blocks, not the entire card. */
+.card-inner > .sequence-block {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 850ms ease, transform 850ms cubic-bezier(.22,1,.36,1);
+}
+.card-inner > .sequence-block.sequence-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+/* Walima: single combined image grows from invisible to full size in 2 seconds. */
+.slip[data-slip="5"] .couple-reception .bride-container {
+  opacity: 0;
+  transform: scale(.18);
+  transform-origin: center center;
+  animation: none;
+}
+.slip[data-slip="5"].scene-active .couple-reception .bride-container {
+  animation: walimaReveal 2s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes walimaReveal {
+  from { opacity: 0; transform: scale(.18); }
+  to { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner > .sequence-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .slip[data-slip="5"] .couple-reception .bride-container { opacity: 1 !important; transform: none !important; animation: none !important; }
+}
+
+/* Cinematic mixed reveal styles. Keeps the existing sequence timing. */
+.card-inner > .sequence-block.reveal-zoom:not(.sequence-visible) {
+  transform: scale(.92);
+}
+.card-inner > .sequence-block.reveal-fade:not(.sequence-visible) {
+  transform: none;
+}
+.card-inner > .sequence-block.reveal-silk {
+  clip-path: inset(0 0 100% 0);
+  transition: opacity 850ms ease, transform 850ms cubic-bezier(.22,1,.36,1), clip-path 950ms ease;
+}
+.card-inner > .sequence-block.reveal-silk.sequence-visible {
+  clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-inner > .sequence-block.reveal-silk { clip-path: none !important; }
 }
